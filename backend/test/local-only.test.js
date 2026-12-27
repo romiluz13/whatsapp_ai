@@ -100,7 +100,7 @@ test('a rebound domain name pointing at this computer is refused', async () => {
 });
 
 // Its GETs carry no Origin, like ours, so only a secret could refuse those.
-test('another extension cannot post', async () => {
+test('a POST carrying another extension Origin is refused', async () => {
     assert.strictEqual((await summarize(`chrome-extension://${'a'.repeat(32)}`)).status, 403);
 });
 
