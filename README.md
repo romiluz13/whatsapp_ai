@@ -140,9 +140,9 @@ Getting started is easy! Follow these steps:
     # or
     # yarn dev
     ```
-    This will compile TypeScript and start the server (usually on `http://localhost:3000`). Look for a confirmation message in your terminal.
+    This will compile TypeScript and start the server (usually on `http://127.0.0.1:3000`). Look for a confirmation message in your terminal.
 
-    The server only listens on your own computer, and refuses requests from websites and other extensions. It has no password, so other programs on your computer can still reach it. If you installed the extension before this rule, reload it in `chrome://extensions` and enter your API key and custom prompt again (its ID changed).
+    The server only listens on your own computer, and refuses requests from websites. It has no password: other programs on your computer, and other Chrome extensions that are allowed to reach this address, can still read your chats and the pairing QR code. If you installed the extension before this rule, reload it in `chrome://extensions` and enter your API key and custom prompt again (its ID changed).
 
 ### 2. Chrome Extension Setup 🧩
 
@@ -158,7 +158,7 @@ Getting started is easy! Follow these steps:
 2.  💬 Open WhatsApp Web (`web.whatsapp.com`) in your Chrome browser.
 3.  📊 The WhatsApp AI Insights panel should automatically appear on the right side.
 4.  **Connect to WhatsApp:**
-    *   The panel will guide you. If needed, scan the QR code displayed in the panel (or at `http://localhost:3000/auth/qr-page` for a larger view) using the WhatsApp app on your phone.
+    *   The panel will guide you. If needed, scan the QR code displayed in the panel (or at `http://127.0.0.1:3000/auth/qr-page` for a larger view) using the WhatsApp app on your phone.
     *   Status will update to "Client is ready and connected to WhatsApp."
 5.  **Select a Group:**
     *   Choose a group from the dropdown list.

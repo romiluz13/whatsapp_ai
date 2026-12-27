@@ -2,7 +2,7 @@
 console.log('Background service worker started.');
 
 // --- Backend Interaction ---
-// The backend server at http://localhost:3000 is responsible for whatsapp-web.js client management.
+// The backend server at http://127.0.0.1:3000 is responsible for whatsapp-web.js client management.
 // This background script acts as a client to that backend and a message bridge.
 
 let backendGroups = []; // Stores groups fetched from the backend server
@@ -11,7 +11,7 @@ let lastBackendStatus = { ready: false, message: "Initializing...", qrCodeAvaila
 let panelReady = false; // To track if panel is ready to receive proactive updates
 let lastChatName = null; // Variable to be removed if CHAT_FOCUS_CHANGED is removed
 
-const BACKEND_URL = 'http://localhost:3000';
+const BACKEND_URL = 'http://127.0.0.1:3000';
 
 /**
  * Fetches the WhatsApp client status from the backend server.

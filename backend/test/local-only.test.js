@@ -26,7 +26,7 @@ const connects = host => new Promise(resolve => {
     socket.on('timeout', () => done(false));
 });
 
-test.before(async () => {
+test.before({ timeout: 60000 }, async () => {
     port = await freePort();
     server = spawn(process.execPath, ['-r', 'ts-node/register', '-r', './test/stub-services.js', 'src/index.ts'], {
         cwd: backend,
@@ -99,7 +99,8 @@ test('a rebound domain name pointing at this computer is refused', async () => {
     assert.strictEqual(res.status, 403);
 });
 
-test('another extension is refused', async () => {
+// Its GETs carry no Origin, like ours, so only a secret could refuse those.
+test('another extension cannot post', async () => {
     assert.strictEqual((await summarize(`chrome-extension://${'a'.repeat(32)}`)).status, 403);
 });
 

@@ -299,7 +299,7 @@ app.get('/health', (req: Request, res: Response) => {
 
 app.listen(port, '127.0.0.1', () => {
     console.log(`Backend server listening on 127.0.0.1:${port}`);
-    console.log(`Open http://localhost:${port}/auth/qr-page to see QR code if needed.`);
+    console.log(`Open http://127.0.0.1:${port}/auth/qr-page to see QR code if needed.`);
 });
 
 // Graceful shutdown
