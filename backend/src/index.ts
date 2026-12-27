@@ -16,11 +16,31 @@ import { Message } from 'whatsapp-web.js';
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = Number(process.env.PORT || 3000);
+
+// The origin Chrome gives the extension, fixed by "key" in extension/manifest.json.
+const EXTENSION_ORIGIN = 'chrome-extension://bhmnpgfehdjhmgenflopogopkccoipip';
+
+// The API has no login, so it refuses everything a website or another extension can be told apart by.
+app.use((req, res, next) => {
+    const { origin } = req.headers;
+    const site = req.headers['sec-fetch-site'];
+    // A website can point its own domain at 127.0.0.1 (DNS rebinding), but Host still names that domain.
+    const localName = ['localhost', '127.0.0.1'].includes(req.hostname);
+    // Chrome sends no Origin on the extension's GETs, nor on a website's <img>: Sec-Fetch-Site tells them apart.
+    const allowedCaller = origin !== undefined
+        ? origin === EXTENSION_ORIGIN
+        : site === undefined || site === 'none' || site === 'same-origin';
+    if (!localName || !allowedCaller) {
+        res.status(403).json({ error: 'Only the extension on this computer may call this server.' });
+        return;
+    }
+    next();
+});
 
 // Enable CORS
 app.use(cors({
-    origin: '*', // Adjust in production
+    origin: EXTENSION_ORIGIN,
     methods: ['GET', 'POST'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -277,9 +297,9 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 
-app.listen(port, () => {
-    console.log(`Backend server listening on port ${port}`);
-    console.log(`Open http://localhost:${port}/auth/qr-page to see QR code if needed.`);
+app.listen(port, '127.0.0.1', () => {
+    console.log(`Backend server listening on 127.0.0.1:${port}`);
+    console.log(`Open http://127.0.0.1:${port}/auth/qr-page to see QR code if needed.`);
 });
 
 // Graceful shutdown

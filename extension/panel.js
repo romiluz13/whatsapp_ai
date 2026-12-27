@@ -6,7 +6,7 @@
 
 // Sidebar animation variables
 let sidebarOpen = true;
-const BACKEND_URL = 'http://localhost:3000';
+const BACKEND_URL = 'http://127.0.0.1:3000';
 let currentSelectedChatId = null; // Stores the ID of the currently selected chat
 let currentSelectedChatName = null; // Stores the name of the currently selected chat
 let fetchedMessagesForSelectedChat = []; // Stores messages for AI processing (role might change)
