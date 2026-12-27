@@ -5,13 +5,17 @@ import { Message } from 'whatsapp-web.js'; // Assuming Message type is needed fo
 // Load environment variables
 dotenv.config();
 
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY?.trim(),
-});
+const NO_API_KEY_MESSAGE = 'No OpenAI API key. Enter one in the panel settings (⚙️), or set OPENAI_API_KEY in backend/.env and restart the server.';
 
-if (!process.env.OPENAI_API_KEY) {
-    console.warn("OPENAI_API_KEY is not set. AI features will not work.");
+if (!process.env.OPENAI_API_KEY?.trim()) {
+    console.log("OPENAI_API_KEY is not set. AI requests need the key entered in the extension panel.");
 }
+
+// Created per request: the client throws without a key, and the key may only arrive from the panel.
+const createClient = (panelApiKey?: string): OpenAI | null => {
+    const apiKey = panelApiKey?.trim() || process.env.OPENAI_API_KEY?.trim();
+    return apiKey ? new OpenAI({ apiKey }) : null;
+};
 
 interface MessageForAI {
     role: 'system' | 'user' | 'assistant';
@@ -65,12 +69,9 @@ export const generateSummary = async (
     customPromptText?: string,
     openaiApiKey?: string
 ): Promise<string> => {
-    const activeOpenAI = (openaiApiKey && openaiApiKey.trim() !== "")
-        ? new OpenAI({ apiKey: openaiApiKey.trim() })
-        : openai;
-
-    if (!activeOpenAI.apiKey) { // Check the potentially new client's API key
-        return "AI service is not configured (OpenAI API key missing or invalid).";
+    const activeOpenAI = createClient(openaiApiKey);
+    if (!activeOpenAI) {
+        return NO_API_KEY_MESSAGE;
     }
     if (!messages || messages.length === 0) {
         return "No messages provided for summarization.";
@@ -223,12 +224,9 @@ export const answerQuestion = async (
     customPromptText?: string,
     openaiApiKey?: string
 ): Promise<string> => {
-    const activeOpenAI = (openaiApiKey && openaiApiKey.trim() !== "")
-        ? new OpenAI({ apiKey: openaiApiKey.trim() })
-        : openai;
-
-    if (!activeOpenAI.apiKey) { // Check the potentially new client's API key
-        return "AI service is not configured (OpenAI API key missing or invalid).";
+    const activeOpenAI = createClient(openaiApiKey);
+    if (!activeOpenAI) {
+        return NO_API_KEY_MESSAGE;
     }
     if (!messages || messages.length === 0) {
         return "No message context provided to answer the question.";
