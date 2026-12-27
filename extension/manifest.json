@@ -2,6 +2,7 @@
   "manifest_version": 3,
   "name": "WhatsApp AI Co-Pilot",
   "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzp/U1zyM6GfHl+50Oj3QDd4ofCPaj+A0s/QFwHBDyyfioBB1NfkHvSe3Jm0QFehrMWoDu+OxuBf4dz6ML1caIDHCVxT4Krr2uILgvyWb7JgCrGySOVwoxyAk+FpPYd+QKaKxH6bJQ/C+Cu2091g72xtJn+WD6/wwsVSnAM+Qd1QeTsQo3N/iDN45lIdllV+hk/ATQIwJHIZogQexoVMSP31N3wKNdf5QTsBecV6XDc+HKnQzJO1aDhMYw5P2Pw0S9HqCCLNkQNRxXVCxBzAfwEJZOFQSBNRR1538wa9elikYhu6yGRtGukHkfs0kcC3kdGfoiWVBwQNCGikusx//BQIDAQAB",
   "description": "AI assistant for WhatsApp Web, built with your awesome plan!",
   "permissions": [
     "storage",

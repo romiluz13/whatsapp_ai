@@ -142,6 +142,8 @@ Getting started is easy! Follow these steps:
     ```
     This will compile TypeScript and start the server (usually on `http://localhost:3000`). Look for a confirmation message in your terminal.
 
+    The server only listens on your own computer, and refuses requests from websites and other extensions. It has no password, so other programs on your computer can still reach it. If you installed the extension before this rule, reload it in `chrome://extensions` and enter your API key and custom prompt again (its ID changed).
+
 ### 2. Chrome Extension Setup 🧩
 
 1.  Open Google Chrome and navigate to `chrome://extensions`.
