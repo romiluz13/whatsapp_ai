@@ -62,6 +62,11 @@ initializeWhatsAppClient()
 
 // --- API Endpoints ---
 
+const noMessagesError = (purpose: string, fetchOnlyUnread?: boolean, startDate?: string, endDate?: string): string =>
+    fetchOnlyUnread
+        ? `No unread messages in this group${startDate || endDate ? ' for the chosen dates' : ''}.`
+        : `No messages found for the given criteria to ${purpose}.`;
+
 /**
  * @route GET /auth/status
  * @description Provides the current status of the WhatsApp client connection.
@@ -78,12 +83,12 @@ app.get('/auth/status', (req: Request, res: Response) => {
 /**
  * @route GET /auth/qr
  * @description Provides the QR code string for WhatsApp authentication, if available and needed.
- * @returns {object} JSON object with `qrCode` (string) or an error/status message.
+ * @returns {object} JSON object with `qrCode` (string) and `svg` (the code drawn as an SVG image), or an error/status message.
  */
 app.get('/auth/qr', (req: Request, res: Response) => {
     const qr = getQrCode();
     if (qr && !isClientReady()) { // Only send QR if it's available and client isn't ready
-        res.json({ qrCode: qr });
+        res.json({ qrCode: qr, svg: qrCodeSvg(qr) });
     } else if (isClientReady()) {
         res.status(200).json({ message: 'Client is already authenticated and ready.' });
     }
@@ -162,8 +167,8 @@ app.get('/groups', async (req: Request, res: Response) => {
  * @description Fetches recent messages from a specified group.
  * @param {string} req.params.groupId - The ID of the group.
  * @param {string} [req.query.count] - Optional number of messages to fetch (defaults to 1000).
- * @param {string} [req.query.startDate] - Optional start date (YYYY-MM-DD).
- * @param {string} [req.query.endDate] - Optional end date (YYYY-MM-DD).
+ * @param {string} [req.query.startDate] - Optional start date (DD/MM/YYYY).
+ * @param {string} [req.query.endDate] - Optional end date (DD/MM/YYYY).
  * @param {string} [req.query.fetchOnlyUnread] - Optional boolean (true/false) to fetch only unread messages.
  * @returns {Array<object>} JSON array of formatted message objects, or an error message.
  */
@@ -208,8 +213,8 @@ app.get('/groups/:groupId/messages', async (req: Request, res: Response) => {
  * @route POST /ai/summarize
  * @description Generates an AI-powered summary for messages from a specific chat, optionally within a date range.
  * @param {string} req.body.chatId - The ID of the chat.
- * @param {string} [req.body.startDate] - Optional start date (YYYY-MM-DD).
- * @param {string} [req.body.endDate] - Optional end date (YYYY-MM-DD).
+ * @param {string} [req.body.startDate] - Optional start date (DD/MM/YYYY).
+ * @param {string} [req.body.endDate] - Optional end date (DD/MM/YYYY).
  * @param {boolean} [req.body.fetchOnlyUnread] - Optional. If true, attempts to fetch only unread messages for summarization.
  * @param {string} [req.body.customPromptText] - Optional. Custom system prompt text.
  * @param {string} [req.body.openaiApiKey] - Optional. User-provided OpenAI API key.
@@ -231,7 +236,7 @@ app.post('/ai/summarize', async (req: Request, res: Response) => {
         const messages = await getGroupMessages(chatId, 1000, startDate, endDate, fetchOnlyUnread);
 
         if (!messages || messages.length === 0) {
-            return res.status(404).json({ error: 'No messages found for the given criteria to summarize.' });
+            return res.status(404).json({ error: noMessagesError('summarize', fetchOnlyUnread, startDate, endDate) });
         }
         
         const summary = await generateSummary(messages, startDate, endDate, customPromptText, openaiApiKey);
@@ -247,8 +252,8 @@ app.post('/ai/summarize', async (req: Request, res: Response) => {
  * @description Answers a question based on messages from a specific chat, optionally within a date range.
  * @param {string} req.body.chatId - The ID of the chat.
  * @param {string} req.body.question - The question to be answered.
- * @param {string} [req.body.startDate] - Optional start date (YYYY-MM-DD).
- * @param {string} [req.body.endDate] - Optional end date (YYYY-MM-DD).
+ * @param {string} [req.body.startDate] - Optional start date (DD/MM/YYYY).
+ * @param {string} [req.body.endDate] - Optional end date (DD/MM/YYYY).
  * @param {boolean} [req.body.fetchOnlyUnread] - Optional. If true, attempts to fetch only unread messages for context.
  * @param {string} [req.body.customPromptText] - Optional. Custom system prompt text.
  * @param {string} [req.body.openaiApiKey] - Optional. User-provided OpenAI API key.
@@ -272,7 +277,7 @@ app.post('/ai/ask', async (req: Request, res: Response) => {
         const messages = await getGroupMessages(chatId, 1000, startDate, endDate, fetchOnlyUnread);
 
         if (!messages || messages.length === 0) {
-            return res.status(404).json({ error: 'No messages found for the given criteria to answer the question.' });
+            return res.status(404).json({ error: noMessagesError('answer the question', fetchOnlyUnread, startDate, endDate) });
         }
 
         const answer = await answerQuestion(messages, question, customPromptText, openaiApiKey);

@@ -85,12 +85,13 @@ whatsapp-ai-insights/
 │   ├── panel.html           # UI for the extension sidebar
 │   ├── panel.css            # Styles for panel.html
 │   ├── panel.js             # Logic for panel UI and communication
+│   ├── safe-html.js         # Shows the AI summary without trusting its HTML
 │   ├── content.js           # Injects sidebar, interacts with WhatsApp Web DOM
 │   ├── background.js        # Handles background tasks, communication hub
 │   ├── bridge.js            # Facilitates communication between panel and content script
 │   └── manifest.json        # Extension manifest
 ├── .gitignore
-├── LICENSE                  # Project License (e.g., MIT)
+├── LICENSE                  # MIT License
 ├── README.md                # This file
 └── package.json             # Root package.json (if any)
 ```
@@ -209,7 +210,6 @@ If you find this project useful or interesting:
 ## 📜 License
 
 This project is licensed under the MIT License. See the [`LICENSE`](LICENSE) file for details.
-*(Note: You'll need to add a LICENSE file to the repository, e.g., by creating one with the MIT License text.)*
 
 ---
 

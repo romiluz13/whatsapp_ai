@@ -148,26 +148,19 @@ async function fetchAndDisplayQrCode() {
             throw new Error(errorData.error || `HTTP error ${response.status}`);
         }
         const data = await response.json();
-        if (data.qrCode) {
-            if (typeof QRCode !== 'undefined') {
-                whatsappQrCodeImg.innerHTML = ''; 
-                new QRCode(whatsappQrCodeImg, {
-                    text: data.qrCode, width: 180, height: 180,
-                    colorDark: "#000000", colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-                updateWhatsappConnectionStatus('Scan QR code with WhatsApp.');
-                whatsappQrCodeArea.style.display = 'block';
-                const elementsToHide = [
-                    chatSelectorArea, summarizeButton, dateFilterAreaEl, 
-                    filterOptionsLabelEl, unreadFilterAreaEl, document.querySelector('.chat-input-area')
-                ];
-                elementsToHide.forEach(el => { if (el) el.style.display = 'none'; });
-            } else {
-                whatsappQrCodeImg.innerHTML = 'QR Library not loaded.';
-                updateWhatsappConnectionStatus('QR library missing. Check console.', true);
-                console.error("QRCode library is not loaded.");
-            }
+        if (data.svg) {
+            // An image, not markup: an SVG in an <img> cannot run scripts or load anything.
+            const image = document.createElement('img');
+            image.src = `data:image/svg+xml,${encodeURIComponent(data.svg)}`;
+            image.alt = 'WhatsApp QR Code';
+            whatsappQrCodeImg.replaceChildren(image);
+            updateWhatsappConnectionStatus('Scan QR code with WhatsApp.');
+            whatsappQrCodeArea.style.display = 'block';
+            const elementsToHide = [
+                chatSelectorArea, summarizeButton, dateFilterAreaEl, 
+                filterOptionsLabelEl, unreadFilterAreaEl, document.querySelector('.chat-input-area')
+            ];
+            elementsToHide.forEach(el => { if (el) el.style.display = 'none'; });
         } else {
             updateWhatsappConnectionStatus('QR code not available from backend.', false); 
             if(whatsappQrCodeArea) whatsappQrCodeArea.style.display = 'none';
@@ -462,7 +455,7 @@ function setupNewFeatureButtons() {
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || `HTTP error ${response.status}`);
-                addMessageToChat('assistant', `סיכום עבור ${currentSelectedChatName}:\n${data.summary}`);
+                addMessageToChat('assistant', `סיכום עבור ${currentSelectedChatName}:\n`, false, data.summary);
             } catch (error) {
                 console.error('Error summarizing group:', error);
                 addMessageToChat('assistant', `שגיאה בסיכום: ${error.message}`, true);
@@ -691,7 +684,8 @@ function showStatus(message, isError = false) {
   }
 }
 
-function addMessageToChat(sender, text, isError = false) {
+// `text` is shown as is. `summaryHtml` is the model's summary: only its simple formatting is kept.
+function addMessageToChat(sender, text, isError = false, summaryHtml = '') {
   if (!aiChatMessagesDiv) {
     console.error("Chat message display area not found");
     return;
@@ -703,7 +697,8 @@ function addMessageToChat(sender, text, isError = false) {
   senderNameStrong.textContent = sender === 'user' ? 'You:' : 'AI Assistant:';
   const messageContentDiv = document.createElement('div'); 
   messageContentDiv.classList.add('message-content'); 
-  messageContentDiv.innerHTML = text;
+  messageContentDiv.append(text);
+  appendSafeHtml(messageContentDiv, summaryHtml);
   messageItem.appendChild(senderNameStrong);
   messageItem.appendChild(messageContentDiv); 
   aiChatMessagesDiv.appendChild(messageItem);

@@ -12,5 +12,5 @@ export function qrCodeSvg(text: string): string {
     const dark = code.modules
         .flatMap((row, y) => row.flatMap((on, x) => (on ? [`M${x} ${y}h1v1h-1z`] : [])))
         .join('');
-    return `<svg role="img" aria-label="WhatsApp QR Code" width="280" height="280" viewBox="-${quietZone} -${quietZone} ${size} ${size}" shape-rendering="crispEdges"><path d="${dark}"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WhatsApp QR Code" width="280" height="280" viewBox="-${quietZone} -${quietZone} ${size} ${size}" shape-rendering="crispEdges"><path d="${dark}"/></svg>`;
 }
