@@ -4,8 +4,8 @@ const Module = require('module');
 const stubs = {
     './whatsapp.service': {
         initializeWhatsAppClient: async () => {},
-        getQrCode: () => null,
-        isClientReady: () => true,
+        getQrCode: () => process.env.STUB_QR || null,
+        isClientReady: () => !process.env.STUB_QR,
         getClientStatusMessage: () => 'Client is ready and connected to WhatsApp.',
         getGroups: async () => [{ id: 'g1', name: 'Family' }],
         getGroupMessages: async () => [{ id: { _serialized: 'm1' }, body: 'private message', timestamp: 1 }],

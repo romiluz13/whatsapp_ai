@@ -10,6 +10,7 @@ import {
     getGroupMessages
 } from './whatsapp.service';
 import { generateSummary, answerQuestion } from './ai.service';
+import { qrCodeSvg } from './qr-code';
 import { Message } from 'whatsapp-web.js';
 
 // Load environment variables
@@ -110,7 +111,7 @@ app.get('/auth/qr-page', (req: Request, res: Response) => {
             bodyContent += `
                 <p>Scan this QR code with your phone:</p>
                 <div id="qrCodeContainer">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qr)}" alt="WhatsApp QR Code">
+                    ${qrCodeSvg(qr)}
                 </div>
             `;
         } else {
