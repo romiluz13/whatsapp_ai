@@ -163,9 +163,9 @@ const getGroups = async (): Promise<{ id: string; name: string }[]> => {
  * Fetches a specified number of recent messages from a given group.
  * @param {string} groupId - The ID of the group to fetch messages from.
  * @param {number} [messageCount=1000] - The number of messages to fetch if no date range is specified, or the initial batch size if dates are specified.
- * @param {string} [startDate] - Optional start date string (e.g., "YYYY-MM-DD").
- * @param {string} [endDate] - Optional end date string (e.g., "YYYY-MM-DD").
- * @param {boolean} [fetchOnlyUnread] - Optional. If true, attempts to fetch only unread messages.
+ * @param {string} [startDate] - Optional start date (DD/MM/YYYY), applied on its own or with endDate.
+ * @param {string} [endDate] - Optional end date (DD/MM/YYYY), applied on its own or with startDate.
+ * @param {boolean} [fetchOnlyUnread] - Optional. If true, returns only unread messages: none when nothing is unread.
  * @returns {Promise<Message[]>} A promise that resolves to an array of `whatsapp-web.js` Message objects.
  * @throws Will throw an error if the client is not ready, or if the group is not found or messages cannot be fetched.
  */
@@ -188,63 +188,44 @@ const getGroupMessages = async (
         }
         console.log(`[WHATSAPP.SERVICE] Fetched chat: ${chat.id._serialized}, Unread count: ${chat.unreadCount}`);
 
-        // Fetch messages, whatsapp-web.js fetches recent messages by default with limit
-        // If dates are provided, we might fetch a larger batch to ensure coverage, then filter.
-        // If date filtering is active, messageCount effectively becomes the max pool size for filtering.
-        
-        let effectiveMessageCount = messageCount;
-        console.log(`[WHATSAPP.SERVICE] Initial effectiveMessageCount: ${effectiveMessageCount}`);
-
-        if (fetchOnlyUnread && chat.unreadCount && chat.unreadCount > 0) {
-            console.log(`[WHATSAPP.SERVICE] fetchOnlyUnread is TRUE. Using chat.unreadCount (${chat.unreadCount}) as effectiveMessageCount.`);
-            effectiveMessageCount = chat.unreadCount;
-        } else if (fetchOnlyUnread) {
-            console.log(`[WHATSAPP.SERVICE] fetchOnlyUnread is TRUE, but chat.unreadCount is ${chat.unreadCount}. Defaulting to initial messageCount (${messageCount}) for effectiveMessageCount.`);
-            // effectiveMessageCount remains messageCount as per current logic
-        } else {
-            console.log(`[WHATSAPP.SERVICE] fetchOnlyUnread is FALSE. Using initial messageCount (${messageCount}) for effectiveMessageCount.`);
+        // WhatsApp reports -1 for a chat marked as unread by hand.
+        if (fetchOnlyUnread && !(chat.unreadCount > 0)) {
+            return [];
         }
-        console.log(`[WHATSAPP.SERVICE] After unread check, effectiveMessageCount: ${effectiveMessageCount}`);
 
-        // Ensure a decent pool if date filtering is active, potentially overriding unread count if date range is wide
-        const messagesToFetch = (startDate && endDate) ? Math.max(effectiveMessageCount, 1000) : effectiveMessageCount;
-        console.log(`[WHATSAPP.SERVICE] Final messagesToFetch (considering date filters influencing pool size): ${messagesToFetch}`);
-        
+        // The unread messages are the newest ones. Date filters need a decent pool to filter from.
+        const poolSize = startDate || endDate ? Math.max(messageCount, 1000) : messageCount;
+        const messagesToFetch = fetchOnlyUnread ? chat.unreadCount : poolSize;
+
         let messages = await chat.fetchMessages({ limit: messagesToFetch });
         console.log(`[WHATSAPP.SERVICE] Fetched ${messages.length} messages initially (before date filtering).`);
 
-        if (startDate && endDate) {
-            console.log(`[WHATSAPP.SERVICE] Filtering messages for group ${groupId} between ${startDate} (DD/MM/YYYY) and ${endDate} (DD/MM/YYYY)`);
-            
-            const parseDdMmYyyy = (dateString: string): Date | null => {
-                const parts = dateString.split('/');
-                if (parts.length === 3) {
-                    const day = parseInt(parts[0], 10);
-                    const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed in JS Date
-                    const year = parseInt(parts[2], 10);
-                    if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
-                        return new Date(year, month, day);
-                    }
+        const parseDdMmYyyy = (dateString: string): Date | null => {
+            const parts = dateString.split('/');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1; // Month is 0-indexed in JS Date
+                const year = parseInt(parts[2], 10);
+                if (!isNaN(day) && !isNaN(month) && !isNaN(year)) {
+                    return new Date(year, month, day);
                 }
-                return null;
-            };
-
-            const startDateObj = parseDdMmYyyy(startDate);
-            const endDateObj = parseDdMmYyyy(endDate);
-
-            if (!startDateObj || !endDateObj) {
-                console.warn(`[WHATSAPP.SERVICE] Invalid DD/MM/YYYY date format provided for group ${groupId}. Start: ${startDate}, End: ${endDate}. Returning all fetched messages.`);
-            } else {
-                const startTimestamp = startDateObj.setHours(0, 0, 0, 0) / 1000;
-                const endTimestamp = endDateObj.setHours(23, 59, 59, 999) / 1000;
-
-                messages = messages.filter(msg => {
-                    // Assuming msg.timestamp is a Unix timestamp in seconds
-                    return msg.timestamp >= startTimestamp && msg.timestamp <= endTimestamp;
-                });
-                console.log(`[WHATSAPP.SERVICE] Found ${messages.length} messages after DD/MM/YYYY date filtering for group ${groupId}.`);
             }
+            console.warn(`[WHATSAPP.SERVICE] Ignoring invalid DD/MM/YYYY date "${dateString}" for group ${groupId}.`);
+            return null;
+        };
+
+        // msg.timestamp is a Unix timestamp in seconds
+        const startDateObj = startDate ? parseDdMmYyyy(startDate) : null;
+        if (startDateObj) {
+            const startTimestamp = startDateObj.setHours(0, 0, 0, 0) / 1000;
+            messages = messages.filter(msg => msg.timestamp >= startTimestamp);
         }
+        const endDateObj = endDate ? parseDdMmYyyy(endDate) : null;
+        if (endDateObj) {
+            const endTimestamp = endDateObj.setHours(23, 59, 59, 999) / 1000;
+            messages = messages.filter(msg => msg.timestamp <= endTimestamp);
+        }
+        console.log(`[WHATSAPP.SERVICE] Returning ${messages.length} messages for group ${groupId}.`);
         
         return messages.map(msg => msg); // Ensure it's an array of Message instances
     } catch (error) {
