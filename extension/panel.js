@@ -455,7 +455,7 @@ function setupNewFeatureButtons() {
                 });
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || `HTTP error ${response.status}`);
-                addMessageToChat('assistant', `סיכום עבור ${currentSelectedChatName}:\n${data.summary}`);
+                addMessageToChat('assistant', `סיכום עבור ${currentSelectedChatName}:\n`, false, data.summary);
             } catch (error) {
                 console.error('Error summarizing group:', error);
                 addMessageToChat('assistant', `שגיאה בסיכום: ${error.message}`, true);
@@ -684,7 +684,8 @@ function showStatus(message, isError = false) {
   }
 }
 
-function addMessageToChat(sender, text, isError = false) {
+// `text` is shown as is. `summaryHtml` is the model's summary: only its simple formatting is kept.
+function addMessageToChat(sender, text, isError = false, summaryHtml = '') {
   if (!aiChatMessagesDiv) {
     console.error("Chat message display area not found");
     return;
@@ -696,7 +697,8 @@ function addMessageToChat(sender, text, isError = false) {
   senderNameStrong.textContent = sender === 'user' ? 'You:' : 'AI Assistant:';
   const messageContentDiv = document.createElement('div'); 
   messageContentDiv.classList.add('message-content'); 
-  messageContentDiv.innerHTML = text;
+  messageContentDiv.append(text);
+  appendSafeHtml(messageContentDiv, summaryHtml);
   messageItem.appendChild(senderNameStrong);
   messageItem.appendChild(messageContentDiv); 
   aiChatMessagesDiv.appendChild(messageItem);

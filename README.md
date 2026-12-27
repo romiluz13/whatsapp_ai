@@ -85,6 +85,7 @@ whatsapp-ai-insights/
 │   ├── panel.html           # UI for the extension sidebar
 │   ├── panel.css            # Styles for panel.html
 │   ├── panel.js             # Logic for panel UI and communication
+│   ├── safe-html.js         # Shows the AI summary without trusting its HTML
 │   ├── content.js           # Injects sidebar, interacts with WhatsApp Web DOM
 │   ├── background.js        # Handles background tasks, communication hub
 │   ├── bridge.js            # Facilitates communication between panel and content script
