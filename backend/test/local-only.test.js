@@ -26,7 +26,7 @@ const connects = host => new Promise(resolve => {
     socket.on('timeout', () => done(false));
 });
 
-test.before({ timeout: 60000 }, async () => {
+test.before(async () => {
     port = await freePort();
     server = spawn(process.execPath, ['-r', 'ts-node/register', '-r', './test/stub-services.js', 'src/index.ts'], {
         cwd: backend,
@@ -37,7 +37,7 @@ test.before({ timeout: 60000 }, async () => {
         server.stdout.on('data', chunk => { if (String(chunk).includes('listening')) resolve(); });
         server.on('exit', code => reject(new Error(`server exited with ${code}`)));
     });
-});
+}, { timeout: 60000 });
 
 test.after(() => server.kill());
 
