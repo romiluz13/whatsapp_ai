@@ -78,12 +78,12 @@ app.get('/auth/status', (req: Request, res: Response) => {
 /**
  * @route GET /auth/qr
  * @description Provides the QR code string for WhatsApp authentication, if available and needed.
- * @returns {object} JSON object with `qrCode` (string) or an error/status message.
+ * @returns {object} JSON object with `qrCode` (string) and `svg` (the code drawn as an SVG image), or an error/status message.
  */
 app.get('/auth/qr', (req: Request, res: Response) => {
     const qr = getQrCode();
     if (qr && !isClientReady()) { // Only send QR if it's available and client isn't ready
-        res.json({ qrCode: qr });
+        res.json({ qrCode: qr, svg: qrCodeSvg(qr) });
     } else if (isClientReady()) {
         res.status(200).json({ message: 'Client is already authenticated and ready.' });
     }
