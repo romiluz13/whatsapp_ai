@@ -207,6 +207,12 @@ If you find this project useful or interesting:
 *   🔗 Share it on LinkedIn, Twitter, or with your friends and colleagues.
 *   💡 Suggest new features or report bugs by opening an issue.
 
+## Also by me
+
+- [Memongo](https://github.com/romiluz13/Memongo): long-term memory for AI agents in one MongoDB.
+- [Hybrid-Search-RAG](https://github.com/romiluz13/Hybrid-Search-RAG): hybrid search, knowledge bases and agent memory on MongoDB.
+- [Mifal](https://github.com/romiluz13/mifal): Matt Pocock's skills from idea to retro, where a build step closes only with its evidence.
+
 ## 📜 License
 
 This project is licensed under the MIT License. See the [`LICENSE`](LICENSE) file for details.
